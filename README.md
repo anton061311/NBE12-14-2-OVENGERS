@@ -23,9 +23,9 @@
 
 ## 🏗️ 시스템 아키텍처
 
-![Browser가 CloudFront를 거쳐 S3의 정적 프론트와 EC2의 Spring Boot로 가고, Spring Boot는 RDS MySQL과 같은 EC2의 Kafka를 쓰며, GitHub Actions가 EC2와 S3에 배포하는 AWS 아키텍처. 주황 테두리가 본인 담당](docs/img/architecture-3d.png)
+![CloudFront가 정적 프론트는 S3로, /api/* 요청은 EC2의 Spring Boot로 보내고, Spring Boot는 같은 EC2의 Kafka와 RDS MySQL을 쓰며, GitHub Actions가 프론트는 S3에, 백엔드는 EC2 안의 self-hosted runner로 배포하는 AWS 아키텍처](docs/img/architecture.png)
 
-프론트는 정적 export로 S3에 올려 CloudFront로 서빙하고, `/api/*` 요청만 CloudFront가 EC2의 Spring Boot로 넘깁니다. 2026-10-17부터 EC2(c7i-flex.large)에 docker compose로 Kafka(KRaft 단일 노드)를 함께 띄워 Outbox relay와 컨슈머를 켰습니다. 주황 테두리 중 Spring Boot는 앱 전체가 아니라 그 안의 예약, Outbox 영역을 뜻합니다. 계층별 상세는 [시스템 아키텍처 문서](docs/architecture/system-architecture.md)에 있습니다.
+프론트는 정적 export로 S3에 올려 CloudFront로 서빙하고, `/api/*` 요청만 CloudFront가 EC2의 Spring Boot로 넘깁니다. 2026-10-17부터 EC2(c7i-flex.large)에 docker compose로 Kafka(KRaft 단일 노드)를 함께 띄워 Outbox relay와 컨슈머를 켰습니다. 백엔드는 EC2 안의 self-hosted runner가 JAR를 빌드하고 systemd로 재시작합니다. 제가 맡은 부분은 Spring Boot 앱 전체가 아니라 그 안의 예약, Outbox 영역입니다. 그림 원본은 [`architecture.excalidraw`](docs/img/architecture.excalidraw)입니다. 계층별 상세는 [시스템 아키텍처 문서](docs/architecture/system-architecture.md)에 있습니다.
 
 ## 📡 주요 API
 
